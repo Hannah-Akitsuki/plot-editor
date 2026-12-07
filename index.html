@@ -364,6 +364,25 @@ body.declutter .refline{display:none!important;}
 .tool:hover{background:var(--accent-soft); color:var(--accent);}
 .tool.active{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; box-shadow:0 2px 8px var(--selGlow);}
 #coords{position:absolute; left:12px; bottom:12px; z-index:25; font:12px/1.4 Consolas,monospace; color:var(--sub); background:var(--panel); border:1px solid var(--pline); border-radius:4px; padding:2px 8px; display:none;}
+/* ---------- 重点标注小窗（左上角，可折叠；分组可展开/折叠/删除/重命名） ---------- */
+#marksWin{position:absolute; left:12px; top:12px; z-index:26; width:216px; max-height:46vh; display:none; flex-direction:column; background:var(--panel); border:1px solid var(--pline); border-radius:10px; box-shadow:var(--shadow-m); overflow:hidden;}
+#marksHead{display:flex; align-items:center; gap:6px; padding:6px 10px; font-size:12px; font-weight:600; cursor:pointer; user-select:none; color:var(--accent);}
+#marksHead .mktitle{flex:1; color:var(--text,#333a42);}
+#mkAdd{padding:0 7px; border-radius:6px; border:1px solid var(--pline); font-weight:400; color:var(--text,#333a42); cursor:pointer; line-height:1.5;}
+#mkAdd:hover{border-color:var(--accent); color:var(--accent);}
+#marksBody{overflow:auto; border-top:1px solid var(--pline); padding:4px 0 6px;}
+.mkgrph{display:flex; align-items:center; gap:5px; font-size:11.5px; padding:3px 6px 3px 8px; margin:2px 5px; border-radius:6px; cursor:pointer; color:var(--sub); font-weight:600;}
+.mkgrph:hover{background:rgba(120,150,200,.10);}
+.mkgrph .mkn{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.mkgrph .mkc{font-weight:400; font-size:10px; opacity:.75;}
+.mkx{width:16px; height:16px; line-height:15px; text-align:center; border-radius:50%; flex:none; opacity:0; cursor:pointer;}
+.mkgrph:hover .mkx,.mkitem:hover .mkx{opacity:.7;}
+.mkx:hover{opacity:1!important; background:rgba(200,80,70,.15); color:#c05048;}
+.mkitem{display:flex; align-items:center; gap:5px; font-size:11.5px; padding:3px 6px 3px 22px; margin:1px 5px; border-radius:6px; cursor:pointer;}
+.mkitem:hover{background:rgba(120,150,200,.10);}
+.mkitem .mkn{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.mkempty{font-size:10.5px; color:var(--sub); padding:4px 12px; line-height:1.5;}
+.mkdot{position:absolute; top:-7px; left:-7px; width:14px; height:14px; line-height:14px; border-radius:50%; background:#e0a23c; color:#fff; font-size:9px; text-align:center; border:2px solid var(--panel); z-index:7; pointer-events:none; box-shadow:0 1px 3px rgba(0,0,0,.3);}
 #modeHint{position:absolute; left:50%; bottom:52px; transform:translateX(-50%); z-index:26; background:var(--panel); border:1px solid var(--pline); border-radius:14px; padding:3px 14px; color:var(--sub); display:none; animation:hintIn .18s ease; max-width:min(760px,72%);}
 @keyframes hintIn{from{opacity:0; transform:translate(-50%,6px);}to{opacity:1; transform:translate(-50%,0);}}
 /* ---------- 状态过渡动效（120–220ms，transform/opacity 为主） ---------- */
@@ -1151,6 +1170,7 @@ details.dsec[open]>summary:before{transform:rotate(90deg);}
     <div id="selBox"></div>
     <div id="erCursor"></div>
     <div id="coords"></div>
+    <div id="marksWin"><div id="marksHead"><span id="mkFold">▾</span><span class="mktitle">重点标注</span><span id="mkAdd" title="新建重点标注组">＋</span></div><div id="marksBody"></div></div>
     <div id="modeHint"></div>
     <div id="tipBar"></div>
     <div id="charView"></div>
@@ -1214,7 +1234,7 @@ details.dsec[open]>summary:before{transform:rotate(90deg);}
       <div class="ptitle">快捷键（点击后按新组合键；Esc 取消，Delete 清除）</div>
       <div id="hkList"></div>
       <button class="pbtn" id="hkReset">恢复默认快捷键</button>
-      <div class="phint" style="margin-top:8px">固定快捷键：Ctrl+Z 撤销 / Ctrl+Y 或 Ctrl+Shift+Z 重做 / Ctrl+C 复制 / Ctrl+X 剪切 / Ctrl+V 粘贴（截图图片优先）/ Delete 删除 / F2 重命名（便签、集合、角色、事件、地点均可，也可双击大纲名称）/ I 给文字块吸色（先点文字块，再点带颜色的对象）/ 空格或中键拖动平移 / 滚轮上下滚动（Shift+滚轮左右滚动，Ctrl+滚轮缩放）/ Home 或右下角「回到内容」按钮取景全部便签 / 左键点线选中（右侧可命名改色）/ 双击线条快速重命名 / 右键滑动删线 / 双击画布空白新建便签。剧情页顶部「导图」可把选中的便签生成思维导图（横向 / 左右分列两种布局，可调全局字号、折叠分支、缩放平移、一键适配，可导出 SVG / OPML，OPML 可直接导入 XMind、幕布）。打包会把剧情 / 角色 / 关系图 / 世界观 / 时间线 / 地图 / 设定一起导出为一个 .ocpkg 项目文件，图片与涂鸦随文件内置，对方导入后原样还原，无需单独导入图片。标签页右键可把文件归档进文件夹，打包菜单可按文件夹整包导出。关系图：点图上方工具条「＋添加角色」加入已有角色，选中角色拉关系线，点连线命名关系；滚轮平移、Shift+滚轮横移、Ctrl+滚轮缩放，「整理 / 缩放」可自动排版并适配全图。左栏「额外」可添加政权势力 / 历史纪年 / 货币系统模块（已添加的会显示在「额外」下方）；CP系统里点「＋CP」从角色关系选两位角色组 CP，每对 CP 有六个剧情格直接写。</div>
+      <div class="phint" style="margin-top:8px">固定快捷键：Ctrl+Z 撤销 / Ctrl+Y 或 Ctrl+Shift+Z 重做 / Ctrl+C 复制 / Ctrl+X 剪切 / Ctrl+V 粘贴（截图图片优先）/ Delete 删除 / F2 重命名（便签、集合、角色、事件、地点均可，也可双击大纲名称）/ I 给文字块吸色（先点文字块，再点带颜色的对象）/ 空格或中键拖动平移 / 滚轮上下 = 缩放（Shift+滚轮上下平移，Ctrl+滚轮缩放）/ Home 或右下角「回到内容」按钮取景全部便签 / 左键点线选中（右侧可命名改色）/ 双击线条快速重命名 / 右键滑动删线 / 双击画布空白新建便签。剧情页顶部「导图」可把选中的便签生成思维导图（横向 / 左右分列两种布局，可调全局字号、折叠分支、缩放平移、一键适配，可导出 SVG / OPML，OPML 可直接导入 XMind、幕布）。打包会把剧情 / 角色 / 关系图 / 世界观 / 时间线 / 地图 / 设定一起导出为一个 .ocpkg 项目文件，图片与涂鸦随文件内置，对方导入后原样还原，无需单独导入图片。标签页右键可把文件归档进文件夹，打包菜单可按文件夹整包导出。关系图：点图上方工具条「＋添加角色」加入已有角色，选中角色拉关系线，点连线命名关系；滚轮平移、Shift+滚轮横移、Ctrl+滚轮缩放，「整理 / 缩放」可自动排版并适配全图。左栏「额外」可添加政权势力 / 历史纪年 / 货币系统模块（已添加的会显示在「额外」下方）；CP系统里点「＋CP」从角色关系选两位角色组 CP，每对 CP 有六个剧情格直接写。</div>
     </div>
   </div>
 </div>
@@ -1359,6 +1379,8 @@ details.dsec[open]>summary:before{transform:rotate(90deg);}
         <p>编辑正文时选中一段文字按 <kbd>T</kbd>，这段文字会被细虚线框住并记作文本块，可单独连线（如「这句话伏笔指向某事件」）、右键设关联、或「扩充为独立便签」。编辑中<b>没有选中文字</b>时按 <kbd>T</kbd> 只是正常打字。</p>
         <p><b>连线模式直接拖</b>：切到「连线模式」后，从带虚线框的句子拖到另一个便签 / 文字块即可（也可依次点击两端）。点工具条会自动退出正文编辑，不会再把拖动当成选字。</p>
         <p><b>同色标签</b>：文字块一旦有连线和关联，句子会染上关联对象的颜色，句尾出现同色小标签（名字 / 线名）。点文字块 → 色板可直接改色；按 <kbd>I</kbd> 再点任意带颜色的对象（角色标签、便签、集合、线条、文字块）即可吸色。吸到的颜色同时用于文字底色和句尾标签；「恢复跟随关联色」可回到自动配色。</p>
+        <p><b>重点标注</b>：画布左上角小窗（可点标题折叠）。点「＋」新建分组（如「待修改事项」），分组可双击重命名、点 × 删除、点组名折叠/展开；右键便签 → 重点标注 → 勾选分组即打标（便签左上角出现 ★），再点一次移除；点小窗里的条目直接跳到对应便签。想记「讲不清楚但暂时想不明白」的剧情，就在那段剧情旁建个便签写下来，打进「待修改事项」组，随时点击跳回来改。</p>
+        <p><b>批量改色</b>：框选或 Shift+点击多选便签后，右侧面板出现「标题底色 / 便签底色 / 文字颜色」三行，改一处即应用到全部选中便签，吸管可从其他便签吸取颜色批量套用（图片便签只吃底色）。</p>
         <h3>伏笔标记</h3>
         <p>右键便签 →「伏笔标记」：标为<b>已埋 / 已回收 / 弃坑</b>，可附备注；便签角落出现圆点角标。「工具 → 伏笔清单」汇总全部伏笔；「检查」会提醒还没回收的伏笔。</p>
         <h3>图片便签</h3>
@@ -1404,8 +1426,8 @@ details.dsec[open]>summary:before{transform:rotate(90deg);}
         <h3>画布基本操作（鼠标）</h3>
         <ul>
           <li><b>平移</b>：按住 <kbd>空格</kbd> 拖动，或按住<b>鼠标中键</b>拖动。</li>
-          <li><b>滚动</b>：滚轮上下滚动画布，<kbd>Shift</kbd>+滚轮左右滚动。</li>
-          <li><b>缩放</b>：<kbd>Ctrl</kbd>+滚轮（触控板捏合同效）；<kbd>Ctrl+=</kbd> 放大 / <kbd>Ctrl+-</kbd> 缩小 / <kbd>Ctrl+0</kbd> 复位 100%。</li>
+          <li><b>滚动</b>：滚轮上下滚动画布（画布内为滚轮缩放时此条不适用，见「缩放」）。</li>
+          <li><b>缩放</b>：滚轮上下 = 以指针为中心缩放；<kbd>Shift</kbd>+滚轮上下平移；<kbd>Ctrl</kbd>+滚轮（触控板捏合同效）也是缩放；<kbd>Ctrl+=</kbd> 放大 / <kbd>Ctrl+-</kbd> 缩小 / <kbd>Ctrl+0</kbd> 复位 100%。</li>
           <li><b>微调</b>：选中后方向键移动 1px，<kbd>Shift</kbd>+方向键移动 10px；<kbd>Home</kbd> 或画布右下角「回到内容」按钮一键取景全部便签（画布拖丢了按它就回来）。</li>
           <li><b>连线</b>：连线模式下从便签拖到便签；左键点线可选中（右侧面板命名 / 改色），双击线快速改名。</li>
           <li><b>吸色</b>：吸管是临时动作——点同类对象取色；<kbd>Esc</kbd> / 再点吸管 / 点空白 都能取消。</li>
@@ -1971,6 +1993,12 @@ function normFile(f){
       else if(typeof n.foreshadow.note!=='string')n.foreshadow.note='';
     }
   });
+  // 重点标注组兼容：旧存档无字段补默认；悬空标注（组或便签已删）静默清除
+  if(!Array.isArray(f.markGroups))f.markGroups=[];
+  f.markGroups=f.markGroups.filter(g=>g&&g.id&&typeof g.name==='string');
+  if(!Array.isArray(f.marks))f.marks=[];
+  { const _mgs=new Set(f.markGroups.map(g=>g.id));
+    f.marks=f.marks.filter(m=>m&&_mgs.has(m.gid)&&f.notes.some(n=>n.id===m.noteId)); }
   if(Array.isArray(f.chars))f.chars.forEach(c=>{ c.stats=Object.assign({},STAT_DEF,c.stats||{}); if(!Array.isArray(c.tags))c.tags=[]; if(!Array.isArray(c.states))c.states=[]; });
   if(f.type==='chars')famEnsure(f); // 族谱字段兼容：旧包补空数组，悬空挂接降级为自定义节点
   if(f.type==='novel'){ // 小说模块兼容（2026-11-13）：旧包/缺字段补默认
@@ -2031,7 +2059,7 @@ function normFile(f){
 function seedFile(name){
   return {id:uid(),type:'story',name:name||('文件'+(1)),camera:{x:200,y:160,z:1},
     notes:[
-      {id:uid(),x:80,y:80,w:250,title:'使用说明',html:'· 双击标题/正文即可编辑\n· 选中正文文字后按 T 标记为文本块，可单独连线\n· 连线模式可直接从文字块拖出关联；文字块会染上关联色并在句尾显示同色标签\n· 点文字块选色板改色，或按 I 吸色（再点角色/便签/线条）\n· 滚轮上下滚动（Shift 左右、Ctrl 缩放），空格/中键拖动平移，画布无边界\n· 连线模式下拖动便签可拉虚线\n· 右键长按滑动可删除线条，右键单击线条可命名/改色\n· 框选或 Shift+点击多选，Ctrl+C/V 可跨文件粘贴\n· 涂鸦会盖在便签与线条上方，用橡皮擦除',
+      {id:uid(),x:80,y:80,w:250,title:'使用说明',html:'· 双击标题/正文即可编辑，新建便签直接输入标题\n· 选中正文文字后按 T 标记为文本块，可单独连线\n· 连线模式可直接从文字块拖出关联；文字块会染上关联色并在句尾显示同色标签\n· 点文字块选色板改色，或按 I 吸色（再点角色/便签/线条）\n· 滚轮缩放视图（Shift+滚轮上下平移），空格/中键拖动平移，画布无边界\n· 右键便签可打「重点标注」，左上角小窗点击即跳转\n· 连线模式下拖动便签可拉虚线\n· 右键长按滑动可删除线条，右键单击线条可命名/改色\n· 框选或 Shift+点击多选，Ctrl+C/V 可跨文件粘贴\n· 涂鸦会盖在便签与线条上方，用橡皮擦除',
        titleBg:'#d7e6f7',bg:'#ffffff',color:'#333a42',img:null},
       {id:uid(),x:430,y:120,w:200,title:'第一章',html:'在这里写下剧情……\n可以拖动便签任意摆放。',
        titleBg:'#f7e3d7',bg:'#fffdf6',color:'#4a3a2a',img:null},
@@ -2295,6 +2323,14 @@ function centerOnRect(rc){ // 世界坐标矩形居中
   cam.y=r.height/2-(rc.y+rc.h/2)*cam.z;
   applyCam();
 }
+function fitToRect(rc,maxZ){ // 世界坐标矩形自适应取景：居中并缩放到刚好装下；小集合不放大超过 maxZ（默认1.2），免得糊脸
+  const r=wrapRect(), pad=40;
+  const z=Math.min(maxZ||1.2,(r.width-pad*2)/Math.max(1,rc.w),(r.height-pad*2)/Math.max(1,rc.h));
+  cam.z=Math.max(.3,Math.min(6,z));
+  cam.x=r.width/2-(rc.x+rc.w/2)*cam.z;
+  cam.y=r.height/2-(rc.y+rc.h/2)*cam.z;
+  applyCam();
+}
 function homeView(){ // Home：回到内容。画布上有便签时自适应取景（缩放到刚好装下全部便签），空画布才回原点。
   // 旧实现固定回 (0,0) 原点，内容离原点远时按 Home 仍是一片空白，用户会以为内容丢了
   const ns=F()&&F().notes;
@@ -2372,6 +2408,7 @@ function createNoteEl(n){
   applyNoteRef(n,el);
   applyTbRefs(n,el);
   applyForeshadow(n,el);
+  applyMarkBadge(n,el);
   el.addEventListener('mousedown',onNoteDown);
   el.addEventListener('dblclick',onNoteDbl);
   el.addEventListener('contextmenu',e=>{ e.preventDefault(); e.stopPropagation(); openNoteMenu(n,e); });
@@ -2391,7 +2428,7 @@ function applyNoteStyle(n,el){
 }
 function createNote(x,y,opt){
   beginChange();
-  const n=Object.assign({id:uid(),x:Math.round(x),y:Math.round(y),w:200,title:'新便签',html:'',
+  const n=Object.assign({id:uid(),x:Math.round(x),y:Math.round(y),w:200,title:'',html:'',
     titleBg:'#d7e6f7',bg:'#ffffff',color:'#333a42',img:null},opt||{});
   if(!isFinite(n.oidx))n.oidx=(F().notes.length+1)*10;
   F().notes.push(n); createNoteEl(n);
@@ -3785,6 +3822,7 @@ function deleteSelection(){
       el.classList.add('despawn'); noteEls.delete(id); setTimeout(()=>el.remove(),170);
     } }
     f.notes=f.notes.filter(n=>!noteIds.includes(n.id));
+    if(f.marks)f.marks=f.marks.filter(m=>f.notes.some(n=>n.id===m.noteId)); // 便签被删 → 重点标注一并清理
     const touched=pruneNoteRefs(noteIds);
     pruneArcAll(); // 便签被删 → 成长线引用一并清除
     for(const n of touched){ const el=noteEls.get(n.id); applyTbRefs(n,el); applyNoteRef(n,el); }
@@ -4058,6 +4096,7 @@ function renderOutline(){
     if(axHtml)html+='<div class="oaxes" style="margin-top:8px">'+axHtml+'</div>';
   }
   out.innerHTML=(html||('<div class="phint">'+(OUT_Q?'没有匹配内容':'暂无内容')+'</div>'))+'<div id="outDropLine" class="odropline"></div>';
+  renderMarksWin(); // 重点标注小窗跟随大纲刷新（自判非剧情画布时隐藏）
 }
 /* 搜索框：实时过滤 / 回车跳第一个命中 / Esc 清空 */
 $('#outSearch').addEventListener('input',e=>{ OUT_Q=(e.target.value||'').trim().toLowerCase(); renderOutline(); });
@@ -4450,7 +4489,7 @@ document.addEventListener('touchmove',e=>{ if(odb&&odb.active&&e.cancelable)e.pr
 function focusObject(t,id,axisId){
   if(t==='col'){
     const c=F().cols.find(x=>x.id===id); if(!c)return;
-    const b=colBBox(c); if(b)centerOnRect(b);
+    const b=colBBox(c); if(b)fitToRect(b); // 自适应取景：整个集合（含子合集）装进视窗
     selectOnly('col:'+id);
     const el=colsLayer.querySelector(`.colbox[data-id="${id}"]`);
     if(el){el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1200);}
@@ -4852,6 +4891,12 @@ function renderContext(){
     return;
   }
   let html=`<div class="ptitle">已选 ${sel.size} 个物体</div>`;
+  if(notes.length>=1){ // 批量改色（含吸色）：对全部选中便签生效；图片便签只吃底色
+    const first=notes.find(n=>!n.img)||notes[0];
+    html+=`<div class="prow"><label>标题底色</label><input type="color" id="mTitle" value="${first.titleBg}"><button class="pbtn pickbtn" data-mpick="titleBg" title="吸管：吸到的颜色应用到全部选中便签">${ICO.pick}</button></div>`
+      +`<div class="prow"><label>便签底色</label><input type="color" id="mBg" value="${first.bg}"><button class="pbtn pickbtn" data-mpick="bg" title="吸管：吸到的颜色应用到全部选中便签">${ICO.pick}</button></div>`
+      +`<div class="prow"><label>文字颜色</label><input type="color" id="mColor" value="${first.color}"><button class="pbtn pickbtn" data-mpick="color" title="吸管：吸到的颜色应用到全部选中便签">${ICO.pick}</button></div>`;
+  }
   if(notes.length>=1)html+=`<div class="prow"><button class="pbtn" id="cGroup">成组为集合 (G)</button></div>`;
   if(hasCol)html+=`<div class="prow"><button class="pbtn" id="cUngroup">解散集合 (Shift+G)</button></div>`;
   html+=`<div class="prow"><button class="pbtn danger" id="cDel">删除所选 (Del)</button></div>`;
@@ -4859,6 +4904,18 @@ function renderContext(){
   if($('#cGroup'))$('#cGroup').onclick=groupSelected;
   if($('#cUngroup'))$('#cUngroup').onclick=ungroupSelected;
   $('#cDel').onclick=deleteSelection;
+  const applyBatch=(prop,hex)=>{ // 图片便签只应用底色；标题/文字色跳过
+    beginChange();
+    notes.forEach(n=>{ if(n.img&&prop!=='bg')return; n[prop]=hex; applyNoteStyle(n); });
+    touch();
+  };
+  [['#mTitle','titleBg'],['#mBg','bg'],['#mColor','color']].forEach(([sel2,prop])=>{
+    const inp=box.querySelector(sel2); if(!inp)return;
+    inp.oninput=e=>applyBatch(prop,e.target.value);
+  });
+  box.querySelectorAll('.pickbtn[data-mpick]').forEach(b=>{
+    b.onclick=()=>startPick('note',b.dataset.mpick,hex=>applyBatch(b.dataset.mpick,hex));
+  });
 }
 
 /* ================= 文件页签 / 文件夹 ================= */
@@ -5061,7 +5118,7 @@ function renderView(){
 /* ---------- 首次进入功能引导 ---------- */
 const TIP_NAMES={story:'剧情画布',chars:'角色设定',relmap:'关系图',world:'世界观',timeline:'时间线',map:'地图',lore:'设定库',novel:'小说',power:'政权势力',history:'历史纪年',currency:'货币系统',cps:'CP系统',tmap:'虚拟地图'};
 const TIPS={
-  story:'拖动框选 / Shift+点击可多选便签，按 G 成组为集合；把选中的便签拖进集合框内松手即整批移入；双击集合名称（或点开后在右侧面板）改名；V 选择 B 涂鸦笔 E 橡皮 L 连线 A 轴模式，N 新便签，空格拖动平移画布，滚轮上下滚动（Shift+滚轮左右，Ctrl+滚轮缩放），Home 或右下角「回到内容」一键取景全部便签。轴模式：依次点两个便签生成轴（名字=头便签名），拖便签到轴上可挂载，直接拖轴上便签可调整位置（重叠会自动挤开），拖轴梁整体移动，双击轴可打点命名',
+  story:'拖动框选 / Shift+点击可多选便签，按 G 成组为集合；把选中的便签拖进集合框内松手即整批移入；双击集合名称（或点开后在右侧面板）改名；V 选择 B 涂鸦笔 E 橡皮 L 连线 A 轴模式，N 新便签，空格拖动平移画布，滚轮缩放（Shift+滚轮上下平移，Ctrl+滚轮缩放），Home 或右下角「回到内容」一键取景全部便签。重点标注：左上角小窗「＋」新建分组（如待修改事项），右键便签勾选分组打标，小窗点条目即跳转。轴模式：依次点两个便签生成轴（名字=头便签名），拖便签到轴上可挂载，直接拖轴上便签可调整位置（重叠会自动挤开），拖轴梁整体移动，双击轴可打点命名',
   chars:'点「＋角色」新建人物卡；点卡片编辑设定并查看六维雷达；点头像可上传或 Ctrl+V 粘贴头像图；顶部可按标签筛选角色；右上角「设定MD」可把角色设定整理导出为 Markdown；在剧情画布里右键便签可关联到角色',
   relmap:'点「＋添加角色」把角色加入图；点两个角色之间连线可命名关系、改颜色；点关系线可编辑或删除',
   world:'点「＋便签」添加世界观条目，按分类整理；右上角可导出',
@@ -6552,6 +6609,21 @@ function openNoteMenu(n,e){
   const inCols=F().cols.filter(c=>c.members.includes(n.id));
   if(inCols.length)html+='<div class="mpgroup">集合</div>'
     +inCols.map(c=>`<div class="mitem" data-outcol="${c.id}"><span class="mico">${ICO.package}</span>移出「${esc(c.name)}」</div>`).join('');
+  /* 重点标注：勾选分组打标 / 移除；无组时给新建入口 */
+  {
+    const f=F();
+    if(!f.markGroups)f.markGroups=[];
+    const mine=f.marks?f.marks.filter(m=>m.noteId===n.id):[];
+    html+='<div class="mpgroup">重点标注</div>';
+    if(!f.markGroups.length)html+='<div class="mitem" data-mknew="1"><span class="mico">＋</span>新建重点组并标注…</div>';
+    else{
+      f.markGroups.forEach(g=>{
+        const has=mine.some(m=>m.gid===g.id);
+        html+=`<div class="mitem" data-mk="${g.id}"><span class="mico" style="color:var(--accent)">${has?'✓':'☆'}</span>${esc(g.name)}${has?'（点击移除）':''}</div>`;
+      });
+      html+='<div class="mitem" data-mknew="1"><span class="mico">＋</span>新建重点组并标注…</div>';
+    }
+  }
   if(refs.length){
     html+=`<div class="mpgroup">当前关联（${refs.length}）</div>`;
     refs.forEach((r,i)=>{ const inf=refLabel(r); html+=`<div class="mitem" data-rm="${i}"><span class="mico" style="color:${inf.color}">${inf.icon}</span>${esc(inf.name)} ✕</div>`; });
@@ -6579,6 +6651,10 @@ function openNoteMenu(n,e){
       beginChange();
       const c=F().cols.find(x=>x.id===m.dataset.outcol);
       if(c){ c.members=c.members.filter(x=>x!==n.id); touch(); renderCols(); renderOutline(); toast('已移出集合「'+c.name+'」'); }
+    }
+    else if(m.dataset.mk!==undefined)toggleNoteMark(n.id,m.dataset.mk);
+    else if(m.dataset.mknew){
+      newMarkGroup(g=>{ toggleNoteMark(n.id,g.id); });
     }
     else if(m.dataset.act==='clear')clearNoteRefs(n);
     else if(m.dataset.fs!==undefined){
@@ -9471,13 +9547,15 @@ $('#btnPlotOnly').onclick=()=>{
 /* ================= 画布事件 ================= */
 wrap.addEventListener('contextmenu',e=>e.preventDefault());
 wrap.addEventListener('wheel',e=>{
-  if(e.target.closest&&e.target.closest('#charView,#tlView,#loreView,#worldView,#mapView,#relView,#novelView,#extraView,#cpsView,#tmapView,#impMenu'))return;
+  if(e.target.closest&&e.target.closest('#charView,#tlView,#loreView,#worldView,#mapView,#relView,#novelView,#extraView,#cpsView,#tmapView,#impMenu,#marksWin'))return;
   e.preventDefault();
   // Ctrl/⌘+滚轮：以指针为中心缩放（触控板捏合在 Windows/WebView 下也会合成 Ctrl+滚轮）
   if(e.ctrlKey||e.metaKey){ zoomAt(e.clientX,e.clientY,e.deltaY<0?1.12:1/1.12); return; }
-  // 普通滚轮：上下滚动画布；Shift+滚轮：左右滚动（平移手势与捏合缩放照旧配合）
   const k=e.deltaMode===1?16:e.deltaMode===2?wrap.clientHeight:1;
-  panBy((e.shiftKey?e.deltaY:e.deltaX)*k,e.shiftKey?0:e.deltaY*k);
+  // 普通滚轮 = 缩放（以指针为中心）；触摸板横向滑动（deltaX 为主）仍平移；Shift+滚轮 = 上下平移
+  if(!e.shiftKey&&Math.abs(e.deltaX)>Math.abs(e.deltaY)){ panBy(e.deltaX*k,0); return; }
+  if(e.shiftKey){ panBy(e.deltaX*k,e.deltaY*k); return; }
+  zoomAt(e.clientX,e.clientY,e.deltaY<0?1.12:1/1.12);
 },{passive:false});
 /* 滚轮兜底：右侧面板 / 各视图 / 弹窗里的滚动区域统一手动滚动，
    避免原生滚轮事件被拦截或失效 */
@@ -9495,7 +9573,7 @@ document.addEventListener('wheel',e=>{
   const t=e.target;
   if(!t||!t.closest)return;
   if(t.closest('#mindStage'))return;
-  if(t.closest('#wrap')&&!t.closest('#charView,#tlView,#loreView,#worldView,#mapView,#relView,#novelView,#extraView,#cpsView,#tmapView,#impMenu'))return;
+  if(t.closest('#wrap')&&!t.closest('#charView,#tlView,#loreView,#worldView,#mapView,#relView,#novelView,#extraView,#cpsView,#tmapView,#impMenu,#marksWin'))return;
   const sc=closestScrollable(t);
   if(sc){ e.preventDefault();
     // Shift+滚轮 = 横向平移：部分内核（WebView2/pywebview）不自动把 deltaY 映射为 deltaX，需显式处理；
@@ -9995,7 +10073,7 @@ document.addEventListener('keydown',e=>{
   if(combo===hk.toolErase){setTool('erase');return;}
   if(combo===hk.toolLink){setTool('link');return;}
   if(combo===hk.toolAxis){setTool('axis');return;}
-  if(combo===hk.newNote){ const w=s2w(wrapRect().left+wrap.clientWidth/2,wrapRect().top+wrap.clientHeight/2); const n=createNote(w.x-100,w.y-40); selectOnly('note:'+n.id); return; }
+  if(combo===hk.newNote){ const w=s2w(wrapRect().left+wrap.clientWidth/2,wrapRect().top+wrap.clientHeight/2); const n=createNote(w.x-100,w.y-40); selectOnly('note:'+n.id); beginTitleEdit(n); return; }
   if(combo===hk.markTb){ markTextBlock(); return; }
   if(combo===hk.group){ groupSelected(); return; }
   if(combo===hk.ungroup){ ungroupSelected(); return; }
@@ -10284,6 +10362,10 @@ $('#searchInput').oninput=runSearch;
 $('#searchInput').onkeydown=e=>{ if(e.key==='Enter'){ const r=$('#searchResults .rrow'); if(r)r.click(); } e.stopPropagation(); };
 $('#searchMask').onclick=e=>{ if(e.target.id==='searchMask')$('#searchMask').classList.add('hidden'); };
 $('#statsMask').onclick=e=>{ if(e.target.id==='statsMask')$('#statsMask').classList.add('hidden'); };
+function beginTitleEdit(n){ // 新建后光标直接进标题栏（标题默认为空，不再叫「新便签」）
+  const el=noteEls.get(n.id), t=el&&el.querySelector('.ntitle');
+  if(t){ t.contentEditable='true'; t.classList.add('editing'); editingNoteId=n.id; t.focus(); }
+}
 $('#btnAddNote').onclick=()=>{
   const f=F();
   if(f.type==='chars')return createChar();
@@ -10297,7 +10379,7 @@ $('#btnAddNote').onclick=()=>{
     const n=createNote(w.x-90,w.y-40,{title:'新角色',html:'',titleBg:'#f2c67f',bg:'#fffdf6',color:'#4a3a2a',w:180,charNode:true});
     selectOnly('note:'+n.id); return;
   }
-  const n=createNote(w.x-100,w.y-40); selectOnly('note:'+n.id);
+  const n=createNote(w.x-100,w.y-40); selectOnly('note:'+n.id); beginTitleEdit(n);
 };
 $('#btnAddImg').onclick=()=>$('#imgInput').click();
 $('#imgInput').onchange=e=>{
@@ -10332,9 +10414,7 @@ wrap.addEventListener('dblclick',async e=>{
     if(l){ const nm=await uiPrompt('线条名称（留空清除名称）',l.name||'','如：线索 / 因果'); if(nm!==null){ beginChange(); l.name=nm.trim(); touch(); renderLines(); } }
     return;
   }
-  const n=createNote(w.x-100,w.y-30); selectOnly('note:'+n.id);
-  const el=noteEls.get(n.id), t=el&&el.querySelector('.ntitle');
-  if(t){ t.contentEditable='true'; t.classList.add('editing'); t.focus(); }
+  const n=createNote(w.x-100,w.y-30); selectOnly('note:'+n.id); beginTitleEdit(n);
 });
 
 /* ================= 工具：回收站 ================= */
@@ -10414,6 +10494,107 @@ function applyForeshadow(n,el){
   if(!d){ d=document.createElement('div'); d.className='fsdot'; el.appendChild(d); }
   d.style.background=FS_COLORS[st];
   d.title='伏笔·'+FS_STATES[st]+(n.foreshadow.note?'：'+n.foreshadow.note:'');
+}
+/* ================= 重点标注 =================
+   f.markGroups=[{id,name,open}] 分组；f.marks=[{id,gid,noteId}] 标注条目。
+   便签右键 → 重点标注 → 勾选分组；左上角小窗可折叠，点击条目跳转对应便签。 */
+let mkCollapsed=false;
+function markNoteTitle(id){ const n=noteById(id); return n?(n.title||(n.img?'图片':'未命名便签')):'（已删除）'; }
+function renderMarksWin(){
+  const win=$('#marksWin'); if(!win)return;
+  const f=F();
+  if(!f||f.type!=='story'){ win.style.display='none'; return; }
+  if(!f.markGroups)f.markGroups=[];
+  if(!f.marks)f.marks=[];
+  win.style.display='flex';
+  $('#mkFold').textContent=mkCollapsed?'▸':'▾';
+  const body=$('#marksBody'); body.style.display=mkCollapsed?'none':'';
+  if(mkCollapsed)return;
+  let html='';
+  for(const g of f.markGroups){
+    const items=f.marks.filter(m=>m.gid===g.id);
+    html+=`<div class="mkgrph" data-g="${g.id}" data-act="toggle"><span>${g.open===false?'▸':'▾'}</span><span class="mkn" title="双击重命名">${esc(g.name||'重点组')}</span><span class="mkc">${items.length}</span><span class="mkx" data-act="delg" data-g="${g.id}" title="删除该组（组内标注一并移除，便签保留）">×</span></div>`;
+    if(g.open!==false){
+      if(items.length)for(const m of items)
+        html+=`<div class="mkitem" data-act="jump" data-m="${m.id}" title="点击跳转到该便签"><span class="mkn">${esc(markNoteTitle(m.noteId))}</span><span class="mkx" data-act="unmark" data-m="${m.id}" title="移出该组">×</span></div>`;
+      else html+='<div class="mkempty">暂无标注：右键便签 → 重点标注</div>';
+    }
+  }
+  body.innerHTML=html||'<div class="mkempty">还没有重点标注组：点右上「＋」新建（如「待修改事项」），再右键便签打标</div>';
+  body.querySelectorAll('.mkgrph').forEach(row=>{
+    row.onclick=e=>{
+      if(e.target.dataset.act==='delg'){ e.stopPropagation(); delMarkGroup(e.target.dataset.g); return; }
+      const g=f.markGroups.find(x=>x.id===row.dataset.g); if(!g)return;
+      g.open=(g.open===false); touch(true); renderMarksWin();
+    };
+    row.ondblclick=e=>{
+      if(e.target.dataset.act)return;
+      const g=f.markGroups.find(x=>x.id===row.dataset.g); if(!g)return;
+      uiPrompt('重命名重点标注组',g.name).then(v=>{
+        if(v===null||!v.trim())return;
+        beginChange(); g.name=v.trim(); touch(); renderMarksWin(); renderOutline();
+      });
+    };
+  });
+  body.querySelectorAll('.mkitem').forEach(row=>{
+    row.onclick=e=>{
+      if(e.target.dataset.act==='unmark'){
+        e.stopPropagation();
+        beginChange(); f.marks=f.marks.filter(x=>x.id!==e.target.dataset.m);
+        touch(); renderMarksWin(); refreshAllMarkBadges(); return;
+      }
+      const m=f.marks.find(x=>x.id===row.dataset.m); if(m)jumpToNote(m.noteId);
+    };
+  });
+}
+function delMarkGroup(gid){
+  const f=F(), g=f.markGroups.find(x=>x.id===gid); if(!g)return;
+  uiDialog({msg:`删除重点标注组「${g.name}」？组内 ${f.marks.filter(m=>m.gid===gid).length} 条标注一并移除（便签本身保留）`,okText:'删除'}).then(ok=>{
+    if(!ok)return;
+    beginChange();
+    f.markGroups=f.markGroups.filter(x=>x.id!==gid);
+    f.marks=f.marks.filter(m=>m.gid!==gid);
+    touch(); renderMarksWin(); refreshAllMarkBadges(); renderOutline();
+    toast('已删除重点组「'+g.name+'」');
+  });
+}
+function toggleNoteMark(noteId,gid){
+  const f=F(); const g=f.markGroups.find(x=>x.id===gid); if(!g)return;
+  beginChange();
+  const at=f.marks.findIndex(m=>m.gid===gid&&m.noteId===noteId);
+  if(at>=0){ f.marks.splice(at,1); toast('已移出「'+g.name+'」'); }
+  else{ f.marks.push({id:uid(),gid,noteId}); toast('已加入重点组「'+g.name+'」'); }
+  touch(); renderMarksWin(); applyMarkBadge(noteById(noteId));
+}
+function applyMarkBadge(n,el){
+  if(!n)return; el=el||noteEls.get(n.id); if(!el)return;
+  const f=F(); if(!f.marks)f.marks=[];
+  const mine=f.marks.filter(m=>m.noteId===n.id);
+  let d=el.querySelector('.mkdot');
+  if(!mine.length){ if(d)d.remove(); return; }
+  if(!d){ d=document.createElement('div'); d.className='mkdot'; d.textContent='★'; el.appendChild(d); }
+  d.title='重点标注：'+mine.map(m=>{ const g=f.markGroups.find(x=>x.id===m.gid); return g?g.name:''; }).filter(Boolean).join('、');
+}
+function refreshAllMarkBadges(){
+  const f=F(); if(!f||f.type!=='story')return;
+  if(!f.marks)f.marks=[];
+  f.notes.forEach(n=>applyMarkBadge(n));
+}
+$('#marksHead').addEventListener('click',e=>{
+  if(e.target.id==='mkAdd'){ e.stopPropagation(); newMarkGroup(); return; }
+  mkCollapsed=!mkCollapsed; renderMarksWin();
+});
+$('#mkAdd').addEventListener('click',e=>{ e.stopPropagation(); newMarkGroup(); });
+function newMarkGroup(after){
+  uiPrompt('重点标注组名称','','如：待修改事项').then(v=>{
+    if(v===null||!v.trim())return;
+    beginChange();
+    const g={id:uid(),name:v.trim(),open:true};
+    F().markGroups.push(g);
+    if(after)after(g);
+    touch(); renderMarksWin(); renderOutline();
+    toast('已新建重点组「'+g.name+'」：右键便签可打标');
+  });
 }
 function openFsList(){
   const groups={planted:[],resolved:[],dropped:[]};
